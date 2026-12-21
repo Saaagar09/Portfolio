@@ -21,6 +21,7 @@ const feedback = document.getElementById("formFeedback");
 contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  const submitBtn = contactForm.querySelector('button[type="submit"]');
   const payload = {
     name: document.getElementById("name").value.trim(),
     email: document.getElementById("email").value.trim(),
@@ -32,14 +33,41 @@ contactForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  // API integration will be enabled after you confirm your Spring Boot endpoint.
-  // Example:
-  // const response = await fetch(`${PORTFOLIO_CONFIG.API_BASE_URL}${PORTFOLIO_CONFIG.ENDPOINTS.contact}`, {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify(payload)
-  // });
-  // if (!response.ok) throw new Error("Unable to send message");
+  const url = `${PORTFOLIO_CONFIG.API_BASE_URL}${PORTFOLIO_CONFIG.ENDPOINTS.contact}`;
 
-  feedback.textContent = "Your form is ready. Next, connect it to your Spring Boot POST endpoint.";
+  // stop waiting after 90 seconds (free Render servers can be slow to wake up)
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 90000);
+
+  if (submitBtn) submitBtn.disabled = true;
+  feedback.textContent = "Sending... the server may take a moment to wake up.";
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    if (response.status === 400) {
+      feedback.textContent = "Please check your details (valid email, message under 2000 characters).";
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(`Server responded with ${response.status}`);
+    }
+
+    feedback.textContent = "Thanks! Your message has been sent.";
+    contactForm.reset();
+  } catch (error) {
+    console.error("Contact form error:", error);
+    feedback.textContent =
+      error.name === "AbortError"
+        ? "The server took too long to respond. Please try again."
+        : "Sorry, something went wrong. Please try again later.";
+  } finally {
+    clearTimeout(timeoutId);
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });
