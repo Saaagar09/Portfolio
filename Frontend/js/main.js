@@ -45,7 +45,7 @@ contactForm.addEventListener("submit", async (event) => {
   const timeoutId = setTimeout(() => controller.abort(), 90000);
 
   if (submitBtn) submitBtn.disabled = true;
-  feedback.textContent = "Sending....";
+  feedback.textContent = "Sending... Please wait...";
 
   try {
     const url = `${window.PORTFOLIO_CONFIG.API_BASE_URL}${window.PORTFOLIO_CONFIG.ENDPOINTS.contact}`;
