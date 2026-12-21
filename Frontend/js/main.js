@@ -16,7 +16,15 @@ navLinks.querySelectorAll("a").forEach(link => {
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const contactForm = document.getElementById("contactForm");
-const feedback = document.getElementById("formFeedback");
+let feedback = document.getElementById("formFeedback");
+
+// Automatically create the feedback text area below the button if missing in index.html
+if (!feedback && contactForm) {
+  feedback = document.createElement("p");
+  feedback.id = "formFeedback";
+  feedback.style.marginTop = "0.75rem";
+  contactForm.appendChild(feedback);
+}
 
 contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -33,9 +41,6 @@ contactForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const url = `${PORTFOLIO_CONFIG.API_BASE_URL}${PORTFOLIO_CONFIG.ENDPOINTS.contact}`;
-
-  // stop waiting after 90 seconds (free Render servers can be slow to wake up)
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 90000);
 
@@ -43,6 +48,8 @@ contactForm.addEventListener("submit", async (event) => {
   feedback.textContent = "Sending... the server may take a moment to wake up.";
 
   try {
+    const url = `${window.PORTFOLIO_CONFIG.API_BASE_URL}${window.PORTFOLIO_CONFIG.ENDPOINTS.contact}`;
+
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -54,6 +61,7 @@ contactForm.addEventListener("submit", async (event) => {
       feedback.textContent = "Please check your details (valid email, message under 2000 characters).";
       return;
     }
+
     if (!response.ok) {
       throw new Error(`Server responded with ${response.status}`);
     }
