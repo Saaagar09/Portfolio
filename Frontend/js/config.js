@@ -7,7 +7,6 @@ window.PORTFOLIO_CONFIG = {
     ? "http://localhost:8080/api"
     : "https://portfolio-1pc6.onrender.com/api",
   ENDPOINTS: {
-    contact: "/contact",
-    health: "/health"
+    contact: "/contact"
   }
 };
