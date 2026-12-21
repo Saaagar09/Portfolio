@@ -1,8 +1,7 @@
 // Update this when your Spring Boot backend is running.
 window.PORTFOLIO_CONFIG = {
-  API_BASE_URL: "http://localhost:8080/api",
+  API_BASE_URL: "https://portfolio-1pc6.onrender.com",
   ENDPOINTS: {
-    projects: "/projects",
     contact: "/contact"
   }
 };
